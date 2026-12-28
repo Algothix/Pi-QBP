@@ -1,0 +1,229 @@
+/* Pi-QBP — Paper AI Design System Stylesheet */
+:root {
+  --bg-paper: #F7F4EC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F0ECE1;
+  --grid-line: #DCE6F0;
+  --text-ink: #0B1D33;
+  --text-graphite: #2B2B2B;
+  --text-pencil: #5B6472;
+  --border-ink: #0B1D33;
+  --border-grid: #DCE6F0;
+  --accent-red: #B23327;
+  --accent-blue: #1E4C8A;
+  --focus-ring: #0B1D33;
+}
+
+html.dark {
+  --bg-paper: #0B131E;
+  --bg-card: #121E2D;
+  --bg-subtle: #0F1926;
+  --grid-line: rgba(30, 45, 64, 0.55);
+  --text-ink: #F1F5F9;
+  --text-graphite: #E2E8F0;
+  --text-pencil: #94A3B8;
+  --border-ink: #1E2D40;
+  --border-grid: #1E2D40;
+  --focus-ring: #E2E8F0;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--text-graphite);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-family: "Source Serif 4", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Square corners everywhere except avatars and status dots */
+*:not(.rounded-full) {
+  border-radius: 0px !important;
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Cards */
+.paper-card {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  box-shadow: none;
+}
+
+.paper-subcard {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-grid);
+  box-shadow: none;
+}
+
+/* Micro-label */
+.micro-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-pencil);
+}
+
+/* Buttons — minimum 44px touch target on mobile */
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-width: 2px;
+  border-style: solid;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: #0B1D33;
+  border-color: #0B1D33;
+  color: #F7F4EC;
+}
+
+html.dark .btn-primary {
+  background-color: #E2E8F0;
+  border-color: #E2E8F0;
+  color: #0B131E;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #B23327;
+  border-color: #B23327;
+  color: #F7F4EC;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  border-color: var(--border-ink);
+  color: var(--text-ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #0B1D33;
+  border-color: #0B1D33;
+  color: #F7F4EC;
+}
+
+html.dark .btn-secondary:hover:not(:disabled) {
+  background-color: #E2E8F0;
+  border-color: #E2E8F0;
+  color: #0B131E;
+}
+
+.btn-danger {
+  background-color: transparent;
+  border-color: #B23327;
+  color: #B23327;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #B23327;
+  color: #F7F4EC;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form controls */
+.paper-input,
+.paper-select,
+.paper-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bg-card);
+  color: var(--text-ink);
+  border: 2px solid var(--border-ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.paper-textarea {
+  font-family: "Source Serif 4", Georgia, serif;
+  min-height: 96px;
+}
+
+/* Chips */
+.paper-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-width: 1px;
+  border-style: solid;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* Tables */
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.paper-table th {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-pencil);
+  text-align: left;
+  padding: 0.75rem 0.75rem;
+  border-bottom: 2px solid var(--border-ink);
+  background-color: var(--bg-subtle);
+}
+
+.paper-table td {
+  padding: 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--border-grid);
+  font-size: 0.875rem;
+  vertical-align: top;
+}
+
+/* MathJax safety */
+mjx-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

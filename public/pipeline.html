@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Run Pipeline — Pi-QBP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/paper.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="app-header"></div>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink dark:border-dark-border pb-5">
+      <div class="space-y-1">
+        <p class="micro-label">STEP 02 &middot; PURIFICATION &amp; VERIFICATION</p>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-ink dark:text-dark-text">
+          Run Pipeline
+        </h1>
+        <p class="text-sm sm:text-base text-pencil dark:text-dark-muted max-w-2xl">
+          Normalize records, run deterministic math &amp; duplicate checks, and route questions through the 6-layer quality gate.
+        </p>
+      </div>
+      <a href="/upload.html" class="btn-secondary">Back to Upload</a>
+    </section>
+
+    <!-- 4-Step Progress Stepper -->
+    <section id="pipeline-stepper-host" aria-label="Pipeline progress"></section>
+
+    <!-- Configuration Form -->
+    <section class="paper-card p-5 sm:p-6 space-y-6">
+      <form id="pipeline-form" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label for="pipeline-dataset" class="micro-label block">TARGET DATASET</label>
+            <select id="pipeline-dataset" class="paper-select" required></select>
+          </div>
+          <div class="space-y-1">
+            <label for="default-rights-status" class="micro-label block">DEFAULT RIGHTS STATUS</label>
+            <select id="default-rights-status" class="paper-select">
+              <option value="COPYRIGHT_UNKNOWN">COPYRIGHT_UNKNOWN (Blocks Auto-Approval)</option>
+              <option value="ORIGINAL">ORIGINAL</option>
+              <option value="LICENSED">LICENSED</option>
+              <option value="PUBLIC_DOMAIN">PUBLIC_DOMAIN</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="default-rights-evidence" class="micro-label block">DEFAULT RIGHTS EVIDENCE / PROVENANCE NOTE</label>
+          <input
+            id="default-rights-evidence"
+            type="text"
+            class="paper-input"
+            placeholder="e.g. Internal faculty-authored bank, CC-BY 4.0 URL, or License #2026-01"
+          />
+        </div>
+
+        <!-- Fallback Metadata -->
+        <div class="border-t border-gridline dark:border-dark-border pt-4 space-y-3">
+          <p class="micro-label">FALLBACK METADATA (USED WHEN SOURCE CELLS ARE EMPTY)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="space-y-1">
+              <label for="def-exam" class="micro-label block">EXAM</label>
+              <select id="def-exam" class="paper-select"></select>
+            </div>
+            <div class="space-y-1">
+              <label for="def-class" class="micro-label block">CLASS</label>
+              <select id="def-class" class="paper-select"></select>
+            </div>
+            <div class="space-y-1">
+              <label for="def-subject" class="micro-label block">SUBJECT</label>
+              <select id="def-subject" class="paper-select"></select>
+            </div>
+            <div class="space-y-1">
+              <label for="def-difficulty" class="micro-label block">DIFFICULTY</label>
+              <select id="def-difficulty" class="paper-select"></select>
+            </div>
+            <div class="space-y-1">
+              <label for="def-type" class="micro-label block">TYPE</label>
+              <select id="def-type" class="paper-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Toggles + Privacy Notice -->
+        <div class="border-t border-gridline dark:border-dark-border pt-4 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="paper-subcard p-4 flex items-start gap-3 cursor-pointer">
+              <input id="toggle-qwen" type="checkbox" class="mt-1 w-5 h-5 accent-ink" />
+              <div class="space-y-1">
+                <span class="font-display font-bold text-sm text-ink dark:text-dark-text block">Enable Qwen Purifier</span>
+                <span id="qwen-status-hint" class="font-mono text-xs text-pencil dark:text-dark-muted block">Checking provider...</span>
+              </div>
+            </label>
+
+            <label class="paper-subcard p-4 flex items-start gap-3 cursor-pointer">
+              <input id="toggle-verifier" type="checkbox" class="mt-1 w-5 h-5 accent-ink" />
+              <div class="space-y-1">
+                <span class="font-display font-bold text-sm text-ink dark:text-dark-text block">Enable Blind AI Verifier</span>
+                <span id="verifier-status-hint" class="font-mono text-xs text-pencil dark:text-dark-muted block">Checking provider...</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="border-l-2 border-jeeblue pl-4 py-1 text-xs font-mono text-pencil dark:text-dark-muted">
+            <strong>Privacy Notice:</strong> Enabling Qwen or Blind Verifier sends question stems to your configured OpenAI-compatible endpoint. Keep both unchecked for 100% local deterministic purification.
+          </div>
+        </div>
+
+        <div id="pipeline-error" class="hidden border-l-2 border-examred pl-4 py-1 font-mono text-xs text-examred"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <span class="font-mono text-xs text-pencil dark:text-dark-muted">
+            AI-generated answers/explanations are always flagged as candidates, never auto-verified.
+          </span>
+          <button id="run-pipeline-btn" type="submit" class="btn-primary">Run Pipeline</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results Section -->
+    <section id="pipeline-results-section" class="hidden paper-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gridline dark:border-dark-border pb-3">
+        <div>
+          <p class="micro-label">OUTPUT</p>
+          <h2 class="font-display font-bold text-xl text-ink dark:text-dark-text">Pipeline Results</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/review.html" class="btn-primary">Open Review Queue &rarr;</a>
+          <a href="/export.html" class="btn-secondary">Go to Export</a>
+        </div>
+      </div>
+
+      <div id="pipeline-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div id="pipeline-results-table" class="overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+  <script type="module" src="/js/pipeline.js"></script>
+</body>
+</html>

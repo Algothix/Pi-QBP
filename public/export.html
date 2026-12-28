@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Export Staging — Pi-QBP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/paper.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="app-header"></div>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink dark:border-dark-border pb-5">
+      <div class="space-y-1">
+        <p class="micro-label">STEP 04 &middot; EXPORT-ONLY STAGING</p>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-ink dark:text-dark-text">
+          Export &amp; Reports
+        </h1>
+        <p class="text-sm sm:text-base text-pencil dark:text-dark-muted max-w-2xl">
+          Generate schema-validated UTF-8 Firebase JSON, JSONL, or provenance audit reports. No automatic database writes.
+        </p>
+      </div>
+      <a href="/review.html" class="btn-secondary">Back to Review</a>
+    </section>
+
+    <!-- Export Controls -->
+    <section class="paper-card p-5 sm:p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="space-y-1 sm:col-span-2">
+          <label for="export-subset" class="micro-label block">SUBSET</label>
+          <select id="export-subset" class="paper-select">
+            <option value="approved">Approved for Staging (Firebase Schema)</option>
+            <option value="review">Review Required</option>
+            <option value="rejected">Rejected Records</option>
+            <option value="report">Provenance &amp; Audit Report</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <span class="micro-label block">FORMAT</span>
+          <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Export format">
+            <button type="button" data-format="json" class="btn-primary">JSON</button>
+            <button type="button" data-format="jsonl" class="btn-secondary">JSONL</button>
+          </div>
+        </div>
+
+        <div class="space-y-1 flex flex-col justify-end">
+          <button id="preview-export-btn" type="button" class="btn-primary w-full">Generate Preview</button>
+        </div>
+      </div>
+
+      <div id="export-error" class="hidden border-l-2 border-examred pl-4 py-1 font-mono text-xs text-examred"></div>
+    </section>
+
+    <!-- Export Result & Payload Preview -->
+    <section id="export-output-section" class="hidden paper-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gridline dark:border-dark-border pb-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="export-schema-badge"></span>
+          <span id="export-meta-text" class="font-mono text-xs text-pencil dark:text-dark-muted"></span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="download-export-btn" type="button" class="btn-secondary">Download File</button>
+          <button id="save-report-btn" type="button" class="btn-primary">Save to reports/</button>
+        </div>
+      </div>
+
+      <div id="export-warnings" class="hidden space-y-1"></div>
+
+      <div class="space-y-1">
+        <p class="micro-label">PAYLOAD PREVIEW</p>
+        <pre id="export-payload-pre" class="paper-subcard p-4 font-mono text-xs text-ink dark:text-dark-text overflow-x-auto max-h-[480px] overflow-y-auto whitespace-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+  <script type="module" src="/js/export.js"></script>
+</body>
+</html>

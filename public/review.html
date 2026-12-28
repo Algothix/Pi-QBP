@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review &amp; Audit — Pi-QBP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/paper.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="app-header"></div>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink dark:border-dark-border pb-5">
+      <div class="space-y-1">
+        <p class="micro-label">STEP 03 &middot; HUMAN VERIFICATION</p>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-ink dark:text-dark-text">
+          Review &amp; Rights Clearance
+        </h1>
+        <p class="text-sm sm:text-base text-pencil dark:text-dark-muted max-w-2xl">
+          Inspect immutable source records alongside purified candidates, verify math &amp; rights, and record audit decisions.
+        </p>
+      </div>
+      <a href="/export.html" class="btn-secondary">Go to Export</a>
+    </section>
+
+    <!-- Filter & Record Navigation -->
+    <section class="paper-card p-4 sm:p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="flex flex-col sm:flex-row gap-3 flex-1">
+        <div class="space-y-1 sm:w-56">
+          <label for="category-filter" class="micro-label block">CATEGORY FILTER</label>
+          <select id="category-filter" class="paper-select">
+            <option value="">All Categories</option>
+            <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
+            <option value="APPROVED_FOR_STAGING">APPROVED_FOR_STAGING</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+        </div>
+
+        <div class="space-y-1 flex-1">
+          <label for="record-selector" class="micro-label block">SELECT RECORD (<span id="record-count-badge">0</span>)</label>
+          <select id="record-selector" class="paper-select"></select>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="prev-record-btn" type="button" class="btn-secondary">&larr; Prev</button>
+        <button id="next-record-btn" type="button" class="btn-secondary">Next &rarr;</button>
+      </div>
+    </section>
+
+    <div id="review-empty" class="hidden paper-card p-8 text-center space-y-3">
+      <p class="micro-label">QUEUE EMPTY</p>
+      <p class="text-sm text-pencil dark:text-dark-muted">No records match the selected filter. Upload a dataset and run the pipeline first.</p>
+      <a href="/pipeline.html" class="btn-primary">Run Pipeline</a>
+    </div>
+
+    <!-- Active Record Workspace -->
+    <div id="review-workspace" class="hidden space-y-6">
+      <!-- Top Summary Bar -->
+      <section id="record-header-card" class="paper-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"></section>
+
+      <!-- Side-by-Side Original vs Purified -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="paper-card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-gridline dark:border-dark-border pb-2">
+            <div>
+              <p class="micro-label">IMMUTABLE SOURCE</p>
+              <h2 class="font-display font-bold text-lg text-ink dark:text-dark-text">Original Raw Record</h2>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-pencil dark:text-dark-muted">Read-Only</span>
+          </div>
+          <div id="original-view" class="space-y-3 text-sm sm:text-base"></div>
+        </div>
+
+        <div class="paper-card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-gridline dark:border-dark-border pb-2">
+            <div>
+              <p class="micro-label">NORMALIZED OUTPUT</p>
+              <h2 class="font-display font-bold text-lg text-ink dark:text-dark-text">Purified Candidate</h2>
+            </div>
+            <div id="candidate-badges" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="purified-view" class="space-y-3 text-sm sm:text-base"></div>
+        </div>
+      </section>
+
+      <!-- Verification Checks -->
+      <section class="paper-card p-5 sm:p-6 space-y-4">
+        <div class="border-b border-gridline dark:border-dark-border pb-2">
+          <p class="micro-label">6-LAYER VERIFICATION</p>
+          <h2 class="font-display font-bold text-xl text-ink dark:text-dark-text">Automated Checks &amp; Quality Gate</h2>
+        </div>
+        <div id="verification-checks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- Human Edit + Rights Clearance Form -->
+      <section class="paper-card p-5 sm:p-6 space-y-5">
+        <div class="border-b border-gridline dark:border-dark-border pb-2">
+          <p class="micro-label">CURATOR ACTION</p>
+          <h2 class="font-display font-bold text-xl text-ink dark:text-dark-text">Edit, Rights Clearance &amp; Decision</h2>
+        </div>
+
+        <form id="review-action-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="space-y-1">
+              <label for="edit-exam" class="micro-label block">EXAM</label>
+              <input id="edit-exam" type="text" class="paper-input" />
+            </div>
+            <div class="space-y-1">
+              <label for="edit-class" class="micro-label block">CLASS</label>
+              <input id="edit-class" type="text" class="paper-input" />
+            </div>
+            <div class="space-y-1">
+              <label for="edit-subject" class="micro-label block">SUBJECT</label>
+              <input id="edit-subject" type="text" class="paper-input" />
+            </div>
+            <div class="space-y-1">
+              <label for="edit-topic" class="micro-label block">TOPIC</label>
+              <input id="edit-topic" type="text" class="paper-input" />
+            </div>
+            <div class="space-y-1">
+              <label for="edit-difficulty" class="micro-label block">DIFFICULTY</label>
+              <select id="edit-difficulty" class="paper-select">
+                <option value="Easy">Easy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="edit-question" class="micro-label block">QUESTION STEM</label>
+            <textarea id="edit-question" rows="3" class="paper-textarea"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label for="edit-options" class="micro-label block">OPTIONS (ONE PER LINE)</label>
+              <textarea id="edit-options" rows="4" class="paper-textarea font-mono text-xs"></textarea>
+            </div>
+            <div class="space-y-3">
+              <div class="space-y-1">
+                <label for="edit-answer" class="micro-label block">CORRECT ANSWER</label>
+                <input id="edit-answer" type="text" class="paper-input" />
+              </div>
+              <div class="space-y-1">
+                <label for="edit-type" class="micro-label block">QUESTION TYPE</label>
+                <input id="edit-type" type="text" class="paper-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="edit-explanation" class="micro-label block">EXPLANATION</label>
+            <textarea id="edit-explanation" rows="3" class="paper-textarea"></textarea>
+          </div>
+
+          <!-- Rights Clearance & Decision -->
+          <div class="border-t border-gridline dark:border-dark-border pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label for="edit-rights-status" class="micro-label block">RIGHTS STATUS</label>
+              <select id="edit-rights-status" class="paper-select">
+                <option value="COPYRIGHT_UNKNOWN">COPYRIGHT_UNKNOWN</option>
+                <option value="ORIGINAL">ORIGINAL</option>
+                <option value="LICENSED">LICENSED</option>
+                <option value="PUBLIC_DOMAIN">PUBLIC_DOMAIN</option>
+              </select>
+            </div>
+            <div class="space-y-1 md:col-span-2">
+              <label for="edit-rights-evidence" class="micro-label block">RIGHTS EVIDENCE (REQUIRED FOR APPROVAL)</label>
+              <input id="edit-rights-evidence" type="text" class="paper-input" placeholder="License ID, author attribution, or public-domain source URL" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label for="edit-reviewer" class="micro-label block">REVIEWER NAME</label>
+              <input id="edit-reviewer" type="text" class="paper-input" value="curator" />
+            </div>
+            <div class="space-y-1 md:col-span-2">
+              <label for="edit-notes" class="micro-label block">REVIEW NOTES</label>
+              <input id="edit-notes" type="text" class="paper-input" placeholder="Reason for approval, edit, or rejection" />
+            </div>
+          </div>
+
+          <div id="review-form-error" class="hidden border-l-2 border-examred pl-4 py-1 font-mono text-xs text-examred"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button type="button" data-decision="REJECTED" class="btn-danger">Reject</button>
+            <button type="button" data-decision="REVIEW_REQUIRED" class="btn-secondary">Save &amp; Keep in Review</button>
+            <button type="button" data-decision="APPROVED_FOR_STAGING" class="btn-primary">Approve for Staging</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Audit Log Viewer -->
+      <section class="paper-card p-5 sm:p-6 space-y-3">
+        <div class="border-b border-gridline dark:border-dark-border pb-2">
+          <p class="micro-label">PROVENANCE</p>
+          <h2 class="font-display font-bold text-lg text-ink dark:text-dark-text">Record Audit Trail</h2>
+        </div>
+        <div id="audit-log-view" class="space-y-2 font-mono text-xs"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script type="module" src="/js/review.js"></script>
+</body>
+</html>
