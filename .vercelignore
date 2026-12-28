@@ -1,24 +1,24 @@
-# Legacy Python / Streamlit application (not used on Vercel Node.js deployment)
-app.py
-config.py
-requirements.txt
-engines/
-providers/
-review/
-exporters/
-schemas/*.py
+# Legacy Python / Streamlit application (root-anchored so src/engines etc. are kept!)
+/app.py
+/config.py
+/requirements.txt
+/engines/
+/providers/
+/review/
+/exporters/
+/schemas/*.py
 __pycache__/
 .pytest_cache/
 
 # Local runtime data, logs, reports, secrets
-data/
-reports/
-logs/
+/data/
+/reports/
+/logs/
 .env
 .env.*
 !.env.example
 
 # Tests & git metadata
-tests/
-.git/
-.gitignore
+/tests/
+/.git/
+/.gitignore
