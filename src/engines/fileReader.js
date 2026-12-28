@@ -456,7 +456,7 @@ async function readPdfFile(filePath, { ocrMinCharsPerPage = 40 } = {}) {
   const buf = fs.readFileSync(filePath);
   let parsed;
   try {
-    parsed = await pdfParse(buf);
+    parsed = await pdfParse(new Uint8Array(buf));
   } catch (err) {
     throw new FileReadError(`Failed to parse PDF file: ${err.message}`);
   }
