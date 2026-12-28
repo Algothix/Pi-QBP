@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qbp.local/schemas/question_schema.json",
+  "title": "QBP Firebase Question Bank Export",
+  "description": "Strict target schema matching the existing Firebase question-document structure. No unexpected fields are allowed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["questions"],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/questionDocument"
+      }
+    }
+  },
+  "$defs": {
+    "questionDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exam",
+        "class",
+        "subject",
+        "topic",
+        "difficulty",
+        "type",
+        "question",
+        "options",
+        "correctAnswer",
+        "explanation",
+        "verified"
+      ],
+      "properties": {
+        "exam": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "difficulty": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MCQ_SINGLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 26,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "correctAnswer": {
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

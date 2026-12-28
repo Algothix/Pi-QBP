@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Local QBP runtime data & logs (keep directory structure)
+data/raw/*
+!data/raw/.gitkeep
+data/extracted/*
+!data/extracted/.gitkeep
+data/purified/*
+!data/purified/.gitkeep
+data/verified/*
+!data/verified/.gitkeep
+data/approved_for_staging/*
+!data/approved_for_staging/.gitkeep
+data/review_required/*
+!data/review_required/.gitkeep
+data/rejected/*
+!data/rejected/.gitkeep
+data/audit/*
+!data/audit/.gitkeep
+reports/*
+!reports/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
