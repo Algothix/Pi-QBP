@@ -100,18 +100,75 @@ export function createApp(customConfig = null) {
 
   const app = express();
   app.use(cors());
-  app.use(express.json({ limit: "15mb" }));
+  const isVercel = Boolean(config.is_vercel);
+  app.use(express.json({ limit: isVercel ? "4mb" : "15mb" }));
 
   const publicDir = path.join(BASE_DIR, "public");
   if (fs.existsSync(publicDir)) {
     app.use(express.static(publicDir));
   }
 
-  // Session-scoped in-memory dataset store
+  // Session-scoped in-memory dataset store with lightweight disk index for cold-start/restart recovery
   const datasetsMap = new Map();
   const analysesMap = new Map();
   const mappingsMap = new Map();
   let activeDatasetId = null;
+
+  const datasetIndexPath = path.join(config.paths.raw_dir, "_dataset_index.json");
+
+  function readDatasetIndex() {
+    try {
+      if (!fs.existsSync(datasetIndexPath)) return {};
+      const parsed = JSON.parse(fs.readFileSync(datasetIndexPath, "utf-8"));
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveDatasetIndexEntry(ds, mapping = null) {
+    try {
+      fs.mkdirSync(config.paths.raw_dir, { recursive: true });
+      const idx = readDatasetIndex();
+      idx[ds.dataset_id] = {
+        datasetId: ds.dataset_id,
+        filename: ds.filename,
+        storedPath: ds.stored_path,
+        fileSha256: ds.file_sha256,
+        selectedSheet: ds.selected_sheet ?? null,
+        mapping: mapping ?? null,
+      };
+      fs.writeFileSync(datasetIndexPath, JSON.stringify(idx, null, 2), "utf-8");
+    } catch {
+      // Non-fatal if storage is unavailable
+    }
+  }
+
+  async function rehydrateDataset(id) {
+    if (datasetsMap.has(id)) return datasetsMap.get(id);
+    const idx = readDatasetIndex();
+    const meta = idx[id];
+    if (!meta || !meta.storedPath || !fs.existsSync(meta.storedPath)) return null;
+    try {
+      const ds = await readDatasetFile(meta.storedPath, {
+        originalFilename: meta.filename,
+        fileSha256: meta.fileSha256,
+        datasetId: meta.datasetId,
+        sheetName: meta.selectedSheet ?? undefined,
+        ocrEnabled: config.ocr_enabled,
+        ocrMinCharsPerPage: config.ocr_min_chars_per_page,
+      });
+      const analysis = analyzeDataset(ds);
+      const effectiveMap = meta.mapping ? createColumnMapping(meta.mapping) : analysis.detected_mapping;
+      datasetsMap.set(ds.dataset_id, ds);
+      analysesMap.set(ds.dataset_id, analysis);
+      mappingsMap.set(ds.dataset_id, effectiveMap);
+      if (!activeDatasetId) activeDatasetId = ds.dataset_id;
+      return ds;
+    } catch {
+      return null;
+    }
+  }
 
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -128,7 +185,10 @@ export function createApp(customConfig = null) {
       appVersion: APP_VERSION,
       promptVersion: PROMPT_VERSION,
       verifierPromptVersion: VERIFIER_PROMPT_VERSION,
-      mode: "Local · Export-only",
+      environment: isVercel ? "vercel" : "local",
+      ephemeralStorage: isVercel,
+      maxUploadMb: config.max_upload_mb,
+      mode: isVercel ? "Vercel · Ephemeral · Export-only" : "Local · Export-only",
       qwen: {
         configured: config.qwen.is_configured,
         model: config.qwen.model,
@@ -241,6 +301,7 @@ export function createApp(customConfig = null) {
         analysesMap.set(ds.dataset_id, analysis);
         mappingsMap.set(ds.dataset_id, analysis.detected_mapping);
         activeDatasetId = ds.dataset_id;
+        saveDatasetIndexEntry(ds, analysis.detected_mapping);
 
         uploadedResults.push(formatDatasetResponse(ds, analysis, analysis.detected_mapping));
       }
@@ -257,8 +318,14 @@ export function createApp(customConfig = null) {
     }
   });
 
-  // 4. List loaded datasets
-  app.get("/api/datasets", (_req, res) => {
+  // 4. List loaded datasets (rehydrating any indexed files from disk)
+  app.get("/api/datasets", async (_req, res) => {
+    const idx = readDatasetIndex();
+    for (const id of Object.keys(idx)) {
+      if (!datasetsMap.has(id)) {
+        await rehydrateDataset(id);
+      }
+    }
     const list = [];
     for (const [id, ds] of datasetsMap.entries()) {
       list.push(formatDatasetResponse(ds, analysesMap.get(id), mappingsMap.get(id)));
@@ -272,7 +339,7 @@ export function createApp(customConfig = null) {
   // 5. Switch Excel sheet & re-analyze
   app.post("/api/datasets/:id/sheet", async (req, res, next) => {
     try {
-      const ds = datasetsMap.get(req.params.id);
+      const ds = await rehydrateDataset(req.params.id);
       if (!ds) {
         return res.status(404).json({ error: `Dataset '${req.params.id}' not found.` });
       }
@@ -294,6 +361,7 @@ export function createApp(customConfig = null) {
       datasetsMap.set(newDs.dataset_id, newDs);
       analysesMap.set(newDs.dataset_id, analysis);
       mappingsMap.set(newDs.dataset_id, analysis.detected_mapping);
+      saveDatasetIndexEntry(newDs, analysis.detected_mapping);
 
       return res.json(formatDatasetResponse(newDs, analysis, analysis.detected_mapping));
     } catch (err) {
@@ -318,7 +386,7 @@ export function createApp(customConfig = null) {
       } = req.body ?? {};
 
       const targetId = datasetId || activeDatasetId;
-      const ds = targetId ? datasetsMap.get(targetId) : null;
+      const ds = targetId ? await rehydrateDataset(targetId) : null;
       if (!ds) {
         return res
           .status(404)
@@ -334,6 +402,7 @@ export function createApp(customConfig = null) {
           .json({ error: "No question column mapped. Map the question text column first." });
       }
       mappingsMap.set(ds.dataset_id, effectiveMapping);
+      saveDatasetIndexEntry(ds, effectiveMapping);
 
       const qwenProvider = config.qwen.is_configured ? new QwenProvider(config.qwen) : null;
       const verifierProvider = config.verifier.is_configured

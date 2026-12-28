@@ -115,3 +115,21 @@ Pi-QBP/
 - **REJECTED:** Empty/unrecoverable question extraction, prohibited rights status, or unrecoverable pipeline state.
 
 A numerical quality score **never** overrides a critical failure or rights block.
+
+## Deploy to Vercel (Hobby Plan)
+
+This repository includes [vercel.json](vercel.json), [api/index.js](api/index.js), and [.vercelignore](.vercelignore) for deploying the Node.js Express backend + `public/` static frontend on Vercel Hobby:
+
+1. Push `main` to GitHub (`Algothix/Pi-QBP`).
+2. Import the repository in **Vercel Dashboard → Add New → Project** (Framework Preset: **Other**; `vercel.json` sets `outputDirectory: "public"` and rewrites `/api/*` to `api/index.js`).
+3. Optional: add environment variables in **Settings → Environment Variables**:
+   - `QWEN_API_BASE_URL`, `QWEN_API_KEY`, `QWEN_MODEL`
+   - `VERIFIER_API_BASE_URL`, `VERIFIER_API_KEY`, `VERIFIER_MODEL`
+4. Deploy.
+
+### Vercel Hobby Plan Caveats
+
+- **Ephemeral `/tmp` storage:** On Vercel (`VERCEL=1`), writable runtime directories (`data/`, `reports/`, `logs/`) automatically redirect to `/tmp/pi-qbp`. Data may reset on cold starts or across serverless instances — always download your JSON/JSONL exports and processing reports after processing.
+- **4.5 MB request payload cap:** Default upload limit automatically adjusts to `4 MB` on Vercel (`50 MB` locally).
+- **Execution timeout:** `vercel.json` sets `maxDuration: 60` for `api/index.js`. For very large datasets with AI purification enabled, split files into smaller batches.
+

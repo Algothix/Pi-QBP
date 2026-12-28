@@ -3,6 +3,7 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
@@ -11,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const BASE_DIR = path.resolve(__dirname, "..");
+export const IS_VERCEL = Boolean(process.env.VERCEL);
 
 dotenv.config({ path: path.join(BASE_DIR, ".env") });
 
@@ -187,7 +189,13 @@ export class StoragePaths {
       this.logs_dir,
     ];
     for (const dir of dirs) {
-      fs.mkdirSync(dir, { recursive: true });
+      try {
+        fs.mkdirSync(dir, { recursive: true });
+      } catch (err) {
+        if (err?.code !== "EROFS" && err?.code !== "EACCES") {
+          throw err;
+        }
+      }
     }
   }
 
@@ -242,7 +250,8 @@ export class SchemaConfig {
  * @returns {StoragePaths}
  */
 export function buildStoragePaths(baseDir = null) {
-  const root = baseDir ? path.resolve(baseDir) : BASE_DIR;
+  const defaultRoot = IS_VERCEL ? path.join(os.tmpdir(), "pi-qbp") : BASE_DIR;
+  const root = baseDir ? path.resolve(baseDir) : defaultRoot;
   const envData = (process.env.QBP_DATA_DIR ?? "").trim();
   const data_dir = envData && !baseDir ? path.resolve(envData) : path.join(root, "data");
   return new StoragePaths({
@@ -347,7 +356,8 @@ export function loadConfig(baseDir = null) {
     ocr_min_chars_per_page: parseIntEnv("QBP_OCR_MIN_CHARS_PER_PAGE", 40),
     ocr_confidence_threshold: parseFloatEnv("QBP_OCR_CONFIDENCE_THRESHOLD", 0.75),
     log_level: (process.env.QBP_LOG_LEVEL ?? "INFO").trim().toUpperCase(),
-    max_upload_mb: parseIntEnv("QBP_MAX_UPLOAD_MB", 50),
+    max_upload_mb: parseIntEnv("QBP_MAX_UPLOAD_MB", IS_VERCEL ? 4 : 50),
+    is_vercel: IS_VERCEL,
   });
 }
 
