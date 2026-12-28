@@ -41,3 +41,7 @@ logs/*
 .DS_Store
 .vscode/
 .idea/
+
+# Node.js
+node_modules/
+
