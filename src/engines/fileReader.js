@@ -7,7 +7,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseCsv } from "csv-parse/sync";
 import mammoth from "mammoth";
-import pdfParse from "pdf-parse/lib/pdf-parse.js";
 import XLSX from "xlsx";
 import { SUPPORTED_EXTENSIONS, getLogger } from "../config.js";
 
@@ -456,6 +455,8 @@ async function readPdfFile(filePath, { ocrMinCharsPerPage = 40 } = {}) {
   const buf = fs.readFileSync(filePath);
   let parsed;
   try {
+    const mod = await import("pdf-parse/lib/pdf-parse.js");
+    const pdfParse = mod.default ?? mod;
     parsed = await pdfParse(new Uint8Array(buf));
   } catch (err) {
     throw new FileReadError(`Failed to parse PDF file: ${err.message}`);

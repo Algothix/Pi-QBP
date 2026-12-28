@@ -7,13 +7,13 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "schemas/question_schema.json"
+      "includeFiles": "{schemas/question_schema.json,src/**,node_modules/pdf-parse/lib/pdf.js/v1.10.100/**}"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.js"
+      "destination": "/api"
     }
   ],
   "headers": [

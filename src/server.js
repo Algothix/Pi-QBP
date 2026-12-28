@@ -177,6 +177,16 @@ export function createApp(customConfig = null) {
     },
   });
 
+  // 0. Root API endpoint
+  app.get("/api", (_req, res) => {
+    res.json({
+      ok: true,
+      appName: APP_NAME,
+      appVersion: APP_VERSION,
+      environment: isVercel ? "vercel" : "local",
+    });
+  });
+
   // 1. Health & configuration status
   app.get("/api/health", (_req, res) => {
     res.json({
